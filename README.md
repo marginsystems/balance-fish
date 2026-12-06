@@ -58,3 +58,7 @@ Follow on GitHub!
 * * *
 
 Hope you enjoy ~
+
+## Open Web Arcade build
+
+This fork is the static build that Open Web Arcade hosts at https://openwebarcade.com/games/balance-fish. The `dist/` folder is the game's own files without the 11 MB `music.wav` master and the `.pxz` logo source, and without the web app manifest. The game code is unchanged. Balance Fish is by Joachim Ford; upstream is https://github.com/Hope41/balance-fish. Licence: CC BY-SA 4.0 (see `LICENCE`).
