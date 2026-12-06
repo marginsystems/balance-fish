@@ -1,16 +1,23 @@
-const music = new Audio('src/music.mp3')
-const sound_click = new Audio('src/mouse-click-290204.mp3')
-const sound_collect = new Audio('src/item-equip-6904.mp3')
-const sound_footstep = new Audio('src/st3-footstep-sfx-323056.mp3')
-const sound_bubble = new Audio('src/bubble-sound-43207.mp3')
-const sound_air_bubble = new Audio('src/loop-air-bubbles-159283.mp3')
-const sound_leave_water = new Audio('src/moving-around-in-water-woosh-splash-79922.mp3')
-const sound_splash = new Audio('src/splash-water-103984.mp3')
-const sound_complete_substation = new Audio('src/076833_magic-sfx-for-games-86023.mp3')
-const sound_connect_substation = new Audio('src/lock-the-door-46014.mp3')
-const sound_tapping = new Audio('src/computer-keyboard-typing-290582.mp3')
-const sound_crash = new Audio('src/large-underwater-explosion-190270.mp3')
-const sound_spawn = new Audio('src/intro-sound-180639.mp3')
+function makeAudio(src) {
+    const audio = new Audio()
+    audio.preload = 'none'
+    audio.src = src
+    return audio
+}
+
+const music = makeAudio('src/music.mp3')
+const sound_click = makeAudio('src/mouse-click-290204.mp3')
+const sound_collect = makeAudio('src/item-equip-6904.mp3')
+const sound_footstep = makeAudio('src/st3-footstep-sfx-323056.mp3')
+const sound_bubble = makeAudio('src/bubble-sound-43207.mp3')
+const sound_air_bubble = makeAudio('src/loop-air-bubbles-159283.mp3')
+const sound_leave_water = makeAudio('src/moving-around-in-water-woosh-splash-79922.mp3')
+const sound_splash = makeAudio('src/splash-water-103984.mp3')
+const sound_complete_substation = makeAudio('src/076833_magic-sfx-for-games-86023.mp3')
+const sound_connect_substation = makeAudio('src/lock-the-door-46014.mp3')
+const sound_tapping = makeAudio('src/computer-keyboard-typing-290582.mp3')
+const sound_crash = makeAudio('src/large-underwater-explosion-190270.mp3')
+const sound_spawn = makeAudio('src/intro-sound-180639.mp3')
 
 sound_click.volume = .5
 sound_collect.volume = .5
