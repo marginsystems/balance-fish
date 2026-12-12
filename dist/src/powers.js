@@ -486,6 +486,7 @@ class Power {
                         hero.holding.shape == shape) {
 
                         sound_connect_substation.play()
+                        if (window.BF_POLISH) window.BF_POLISH.onCableConnect(this.x, this.y, 'sub_' + this.id + '_' + this.connections.length)
 
                         hero.holding.reset()
                         shape.thread.pop()
@@ -545,6 +546,7 @@ class Power {
         if (!sum) {
             if (!this.perfect && !(this.data.require - this.connectedCableVoltageGoal)) {
                 sound_complete_substation.play()
+                if (window.BF_POLISH) window.BF_POLISH.onSubstationBalanced(this)
             }
             this.perfect += .005 * game.dt
             this.perfect = Math.min(this.perfect, 1)

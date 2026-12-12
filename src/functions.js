@@ -136,6 +136,36 @@ function findCircleSide(dx, dy, d, r) {
 
 function press(e, bool) {
     if (e.repeat) return
+
+    // Global UI hotkeys on keydown
+    if (bool) {
+        if (e.code == 'Escape') {
+            if (window.BF_POLISH) {
+                if (window.BF_POLISH.isModalOpen()) window.BF_POLISH.closeModal()
+                else window.BF_POLISH.openLevelModal()
+            }
+            return
+        }
+        if (e.code == 'KeyM') {
+            if (typeof toggleMuteAudio === 'function') toggleMuteAudio()
+            return
+        }
+        if (e.code == 'KeyH') {
+            if (window.BF_POLISH) {
+                if (window.BF_POLISH.isModalOpen()) window.BF_POLISH.closeModal()
+                else window.BF_POLISH.openHelpModal()
+            }
+            return
+        }
+        // Allow Space/Enter to skip the level title card smoothly
+        if ((e.code == 'Space' || e.code == 'Enter') && !game.start && game.displayingText && game.displayTextTime > 0.08) {
+            game.displayTextTime = 1.05
+            return
+        }
+    }
+
+    if (window.BF_POLISH && window.BF_POLISH.isModalOpen()) return
+
     game.key.press = bool
     if (e.code == 'ArrowUp' || e.code == 'KeyW' || e.code == 'KeyZ') game.key.up = bool
     if (e.code == 'ArrowLeft' || e.code == 'KeyA' || e.code == 'KeyQ') game.key.left = bool

@@ -455,6 +455,7 @@ class Resistor {
                     hero.holding.shape == shape) {
 
                     sound_connect_substation.play()
+                    if (window.BF_POLISH) window.BF_POLISH.onCableConnect(this.x + this.w / 2, this.y, 'res_' + this.id + '_' + this.inputs.length)
                     hero.holding.reset()
                     shape.connected = this
                     shape.thread.pop()

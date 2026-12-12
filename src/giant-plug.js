@@ -49,7 +49,8 @@ class GiantPlug {
                     const padded = (n) => String(n).padStart(2, '0')
                     const timeStr = padded(hours) + ':' + padded(minutes) + ':' + padded(seconds)
 
-                    game.map.levels[game.level].advice = 'You took ' + timeStr
+                    game.map.levels[game.level].advice = 'All Systems Balanced! Total Time: ' + timeStr
+                    if (window.BF_POLISH) window.BF_POLISH.onCityRestored(totalSeconds)
 
                     game.cam.shake(20, 20, 60, .3)
                     game.explosion({

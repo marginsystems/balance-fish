@@ -1,6 +1,7 @@
 'use strict'
 class Game {
     constructor() {
+        window.game = this
         // Canvas
         this.cvs = document.getElementById('canvas')
         this.ctx = this.cvs.getContext('2d')
@@ -89,7 +90,7 @@ class Game {
         this.glowImage = new Image()
         this.glowImage.src = 'src/glow.png'
 
-        this.presents = true
+        this.presents = false
 
         this.frozenShapes = {}
         this.frozenExceptions = {hasExceptions: false}
@@ -137,9 +138,9 @@ class Game {
         this.writeTime = this.maxWrite
 
         this.start = true
-        this.startTime = 0
+        this.startTime = 0.85
 
-        this.soundEnabled = true
+        this.soundEnabled = typeof isAudioActive === 'function' ? isAudioActive() : true
 
         // For the first level, when you break the reactor
         this.evil = false
@@ -709,11 +710,13 @@ class Game {
         hero.update(this)
 
         if (this.start && this.time > 1) {
-            this.startTime += .01 * this.dt
+            this.startTime += .016 * this.dt
 
             // Background
-            this.ctx.fillStyle = rgb(0,0,0)
+            this.ctx.fillStyle = rgb(.015,.038,.048)
             this.ctx.fillRect(0, 0, this.cvs.width, this.cvs.height)
+
+            if (window.BF_POLISH) window.BF_POLISH.drawTitleAtmosphere(this)
 
             const size = this.box * 130
             const ang = Math.sin(this.time / 50) * .3
@@ -789,11 +792,11 @@ class Game {
             this.ctx.fillRect(0, 0, this.cvs.width, this.cvs.height)
 
             // Write text
-            const squish = (1 - easeInOutExpo(this.startTime * 2 - 1.5) * .4)
-            const rise = -easeInOutExpo(this.startTime * 2 - 2) * this.box * 50
+            const squish = (1 - easeInOutExpo(this.startTime * 2 - 1.5) * .38)
+            const rise = -easeInOutExpo(this.startTime * 2 - 2) * this.box * 58
 
             const str = 'Balance FISH'
-            const write = Math.min(str.length, Math.floor(this.startTime * 20))
+            const write = Math.min(str.length, Math.floor(this.startTime * 22))
 
             let textSize = this.box * 50
 
@@ -830,51 +833,70 @@ class Game {
                 this.ctx.fillText(char, x + oftX, y)
             }
 
-            const buttonW = this.box * 120
-            const buttonH = this.box * 17
-            const buttonYOft = this.box * 20
-            const buttonGap = this.box * 10
-            const buttonZH = this.box * 3
+            // Crisp subtitle beneath title
+            const subAlpha = Math.max(0, Math.min(1, (this.startTime - 1.15) * 2.5)) * (1 - this.fade)
+            if (subAlpha > 0.01) {
+                const subSize = Math.max(12, this.box * 7.6)
+                this.ctx.font = subSize + 'px font, monospace, sans-serif'
+                this.ctx.fillStyle = rgb(0, 0, 0, subAlpha * 0.7)
+                this.ctx.fillText('SWIM THE DEEP GRID  ·  ROUTE CABLES  ·  BALANCE VOLTAGE', x, y + this.box * 15 + 2)
+                this.ctx.fillStyle = rgb(.55, .90, .86, subAlpha)
+                this.ctx.fillText('SWIM THE DEEP GRID  ·  ROUTE CABLES  ·  BALANCE VOLTAGE', x, y + this.box * 15)
+            }
+
+            const buttonW = this.box * 116
+            const buttonH = this.box * 14.5
+            const buttonYOft = this.box * 24
+            const buttonGap = this.box * 7
+            const buttonZH = this.box * 2.5
 
             let buttonY = buttonYOft
             let idx = 0
 
-            const drawButton = (text, hover, click) => {
+            const modalOpen = Boolean(window.BF_POLISH && window.BF_POLISH.isModalOpen())
+
+            const drawButton = (text, hover, click, isPrimary = false) => {
                 const slide = (1 - easeInOutExpo(
-                    Math.min(1, this.startTime * 2 - 2 - idx / 5) -
-                    Math.max(0, this.fade - idx / 5)
+                    Math.min(1, this.startTime * 2 - 2 - idx / 6) -
+                    Math.max(0, this.fade - idx / 6)
                 ))
 
-                const slideAmt = slide * this.box * 100
-                const w = buttonW - idx * this.box * 10
+                const slideAmt = slide * this.box * 90
+                const w = buttonW - idx * this.box * 6
 
-                this.ctx.fillStyle = (hover ? rgb(.1,.3,.4,1-slide) : rgb(0,.1,.2,1-slide))
-                this.ctx.fillRect(x - w / 2 - slideAmt, y + buttonY + buttonH, w, buttonZH)
+                if (isPrimary) {
+                    this.ctx.fillStyle = (hover ? rgb(.16,.55,.50,1-slide) : rgb(.10,.40,.38,1-slide))
+                    this.ctx.fillRect(x - w / 2 - slideAmt, y + buttonY + buttonH, w, buttonZH)
+                    this.ctx.fillStyle = (hover ? rgb(.26,.74,.68,1-slide) : rgb(.17,.58,.54,1-slide))
+                    this.ctx.fillRect(x - w / 2 - slideAmt, y + buttonY + (click ? buttonZH : 0), w, buttonH)
+                } else {
+                    this.ctx.fillStyle = (hover ? rgb(.1,.3,.4,1-slide) : rgb(0,.1,.18,1-slide))
+                    this.ctx.fillRect(x - w / 2 - slideAmt, y + buttonY + buttonH, w, buttonZH)
+                    this.ctx.fillStyle = (hover ? rgb(.1,.44,.54,1-slide) : rgb(.03,.18,.26,1-slide))
+                    this.ctx.fillRect(x - w / 2 - slideAmt, y + buttonY + (click ? buttonZH : 0), w, buttonH)
+                }
 
-                this.ctx.fillStyle = (hover ? rgb(.1,.5,.6,1-slide) : rgb(0,.2,.3,1-slide))
-                this.ctx.fillRect(x - w / 2 - slideAmt, y + buttonY + (click ? buttonZH : 0), w, buttonH)
+                const btnTextSize = this.box * 11.5
 
-                const textSize = this.box * 13
-
-                this.ctx.fillStyle = rgb(.85,.95,1,1-slide)
-                this.ctx.font = textSize + 'px font, monospace, sans-serif'
+                this.ctx.fillStyle = isPrimary ? rgb(.02,.10,.10,1-slide) : rgb(.88,.97,1,1-slide)
+                this.ctx.font = btnTextSize + 'px font, monospace, sans-serif'
                 this.ctx.textAlign = 'center'
                 this.ctx.fillText(
                     text,
                     x - slideAmt,
-                    y + buttonY + (click ? buttonZH : 0) + buttonH / 2 + textSize * FONT_OFT)
+                    y + buttonY + (click ? buttonZH : 0) + buttonH / 2 + btnTextSize * FONT_OFT)
 
                 buttonY += buttonH + buttonGap
                 idx ++
             }
 
-            const makeButton = (action, draw) => {
+            const makeButton = (action, draw, allowConfirm = false) => {
                 const slide = (1 - easeInOutExpo(
-                    Math.min(1, this.startTime * 2 - 2 - idx / 5) -
-                    Math.max(0, this.fade - idx / 5)
+                    Math.min(1, this.startTime * 2 - 2 - idx / 6) -
+                    Math.max(0, this.fade - idx / 6)
                 ))
-                const slideAmt = slide * this.box * 100
-                const w = buttonW - idx * this.box * 10
+                const slideAmt = slide * this.box * 90
+                const w = buttonW - idx * this.box * 6
 
                 const item = {
                     action,
@@ -890,19 +912,19 @@ class Game {
                 let hover = false
                 let click = false
 
-                if ((collide(mouse, item) || this.key.confirm) && slide < .5) {
+                if (!modalOpen && (collide(mouse, item) || (allowConfirm && this.key.confirm)) && slide < .5) {
                     hover = true
                     document.body.style.cursor = 'pointer'
 
-                    if (this.mouseDown || this.key.confirm) {
+                    if (this.mouseDown || (allowConfirm && this.key.confirm)) {
                         click = true
                         sound_click.play()
                     }
-                    if (this.mouseRelease || this.key.confirm) {
+                    if (this.mouseRelease || (allowConfirm && this.key.confirm)) {
                         action()
                     }
 
-                    this.key.confirm = false
+                    if (allowConfirm) this.key.confirm = false
                 }
 
                 draw(hover, click)
@@ -911,7 +933,7 @@ class Game {
             makeButton(
                 () => {
                     if (this.fade) return
-                    this.fade = 0
+                    this.fade = 0.01
                     this.fadeDir = 1
 
                     startAudio()
@@ -920,28 +942,50 @@ class Game {
                         startMusic()
                 },
                 (hover = false, click = false) => {
-                    drawButton('Quick Play', hover, click)
+                    drawButton('Play Grid', hover, click, true)
+                },
+                true
+            )
+            makeButton(
+                () => {
+                    if (window.BF_POLISH) window.BF_POLISH.openLevelModal()
+                },
+                (hover = false, click = false) => {
+                    drawButton('Level Select (7 Stages)', hover, click)
                 }
             )
             makeButton(
                 () => {
-                    this.soundEnabled = !this.soundEnabled
+                    if (window.BF_POLISH) window.BF_POLISH.openHelpModal()
                 },
                 (hover = false, click = false) => {
-                    drawButton('Music: ' + (this.soundEnabled ? 'ON' : 'OFF'), hover, click)
+                    drawButton('How to Play', hover, click)
                 }
             )
             makeButton(
                 () => {
-                    window.open('https://joachimford.uk', '_blank')
+                    if (typeof toggleMuteAudio === 'function') toggleMuteAudio()
+                    else this.soundEnabled = !this.soundEnabled
                 },
                 (hover = false, click = false) => {
-                    drawButton('More Games', hover, click)
+                    const active = typeof isAudioActive === 'function' ? isAudioActive() : this.soundEnabled
+                    drawButton('Audio: ' + (active ? 'ON' : 'OFF'), hover, click)
                 }
             )
 
+            // Subtle controls & credit footer
+            if (subAlpha > 0.01) {
+                const footSize = Math.max(11, this.box * 6.2)
+                this.ctx.font = footSize + 'px font, monospace, sans-serif'
+                this.ctx.textAlign = 'center'
+                this.ctx.fillStyle = rgb(.75, .90, .88, subAlpha * 0.72)
+                this.ctx.fillText('W/A/D OR ARROWS: SWIM   ·   X: DETACH CABLE   ·   HOLD R: RESTART   ·   M: MUTE', x, this.cvs.height - this.box * 12)
+                this.ctx.fillStyle = rgb(.55, .72, .72, subAlpha * 0.62)
+                this.ctx.fillText('Original game by Joachim Ford (Hope41) · CC BY-SA 4.0 · Open Web Arcade Edition', x, this.cvs.height - this.box * 5)
+            }
+
             // Draw fade
-            this.fade += this.fadeDir * .01 * this.dt
+            this.fade += this.fadeDir * .03 * this.dt
 
             if (this.fade < 0) {
                 this.fade = 0
@@ -950,8 +994,15 @@ class Game {
             if (this.fade > 1) {
                 this.fade = 1
                 this.start = false
+                this.presents = false
                 this.startTime = 0
                 this.fadeDir = 0
+                this.displayingText = true
+                this.displayTextTime = 0
+                if (window.BF_POLISH) {
+                    window.BF_POLISH.onLevelStart(this.level, false)
+                    window.BF_POLISH.syncHud()
+                }
             }
             if (this.fade) {
                 this.ctx.fillStyle = rgb(0,0,0,this.fade)
@@ -1143,17 +1194,22 @@ class Game {
             const completedDec = (this.substations.length ? amountCompleted / this.substations.length : 0)
             this.smoothComplete += (completedDec - this.smoothComplete) / 6 * this.dt
 
-            // Draw reminder
-            if (this.time > 1) {
-                const remindW = this.box * 140
-                const remindH = this.box * 15
+            // Draw context-aware reminder pill
+            if (this.time > 1 && !this.displayingText) {
+                const hintText = window.BF_POLISH
+                    ? window.BF_POLISH.getContextHint(this)
+                    : this.map.levels[this.level].advice
+                const remindTextSize = Math.max(12, this.box * 7.6)
+                this.ctx.font = remindTextSize + 'px font, monospace, sans-serif'
+                const measured = this.ctx.measureText(hintText).width
+                const remindW = Math.min(this.cvs.width - this.box * 16, Math.max(this.box * 135, measured + this.box * 18))
+                const remindH = this.box * 14
                 const remindY = this.box * 5
-                const remindTextSize = this.box * 8
 
                 // Box
-                this.ctx.fillStyle = rgb(0,0,0,.5)
-                this.ctx.lineWidth = .5 * this.box
-                this.ctx.strokeStyle = rgb(1,1,1,.5)
+                this.ctx.fillStyle = rgb(.02,.07,.09,.82)
+                this.ctx.lineWidth = Math.max(1, .38 * this.box)
+                this.ctx.strokeStyle = this.completed ? rgb(.97,.92,.47,.75) : rgb(.35,.84,.78,.48)
                 this.ctx.fillRect(
                     this.cvs.width / 2 - remindW / 2,
                     this.cvs.height - remindH - remindY,
@@ -1165,11 +1221,10 @@ class Game {
                     remindW, remindH)
 
                 // Text
-                this.ctx.fillStyle = rgb(1,1,1)
+                this.ctx.fillStyle = this.completed ? rgb(.98,.94,.58) : rgb(.90,.98,.96)
                 this.ctx.textAlign = 'center'
-                this.ctx.font = remindTextSize + 'px font, monospace, sans-serif'
                 this.ctx.fillText(
-                    this.map.levels[this.level].advice,
+                    hintText,
                     this.cvs.width / 2,
                     this.cvs.height - remindY - remindH / 2 + remindTextSize * FONT_OFT)
             }
@@ -1205,32 +1260,51 @@ class Game {
             for (let i = 0; i < this.over.length; i ++)
                 this.over[i]()
 
-            // Draw progress bar
-            if (this.level != 'city') {
-                const progressW = this.box * 140
-                const progressH = this.box * 7
-                const progressY = this.box * 5
-
-                const progressPad = this.box * 1.5
-
+            // Draw stage header & grid balance gauge (top-left, clear of OWA chip and top-right HUD)
+            if (!this.displayingText) {
+                const dpr = window.devicePixelRatio || 1
+                const progressW = Math.min(this.cvs.width * 0.32, Math.max(220 * dpr, this.box * 74))
+                const progressH = Math.max(8 * dpr, this.box * 3.8)
+                const px = Math.max(54 * dpr, this.box * 11)
+                const progressY = Math.max(28 * dpr, this.box * 6.8)
+                const progressPad = Math.max(2 * dpr, this.box * 0.85)
                 const progressChannel = this.smoothComplete * (progressW - progressPad * 2)
 
-                this.ctx.fillStyle = rgb(.1,.1,.1)
-                this.ctx.fillRect(
-                    this.cvs.width / 2 - progressW / 2,
-                    progressY + this.box, progressW, progressH)
+                const meta = window.BF_POLISH ? window.BF_POLISH.getLevelMeta(this.level) : { num: this.map.level + 1, title: this.map.levels[this.level].text }
+                const labelSz = Math.max(12 * dpr, Math.min(16 * dpr, this.box * 4.6))
+                this.ctx.font = labelSz + 'px font, monospace, sans-serif'
+                this.ctx.textAlign = 'left'
+                const stageLabel = 'LVL ' + meta.num + '/7 · ' + meta.title.toUpperCase()
+                this.ctx.fillStyle = rgb(0,0,0,.85)
+                this.ctx.fillText(stageLabel, px + 1, progressY - 6 * dpr + 1)
+                this.ctx.fillStyle = rgb(.88,.97,.95)
+                this.ctx.fillText(stageLabel, px, progressY - 6 * dpr)
 
-                this.ctx.fillStyle = rgb(.3,.3,.3)
-                this.ctx.fillRect(
-                    this.cvs.width / 2 - progressW / 2,
-                    progressY, progressW, progressH)
+                const subLabel = this.level === 'city'
+                    ? (this.finishedGame ? 'RESTORED' : 'FINAL PLUG')
+                    : (this.substations.length ? (amountCompleted + '/' + this.substations.length + ' BAL') : 'REACTOR')
+                this.ctx.textAlign = 'right'
+                this.ctx.fillStyle = rgb(0,0,0,.85)
+                this.ctx.fillText(subLabel, px + progressW + 1, progressY - 6 * dpr + 1)
+                this.ctx.fillStyle = this.completed || this.finishedGame ? rgb(.43,.95,.80) : rgb(.97,.92,.48)
+                this.ctx.fillText(subLabel, px + progressW, progressY - 6 * dpr)
+                this.ctx.textAlign = 'center'
 
-                this.ctx.fillStyle = rgb(.3,.8,.3)
-                this.ctx.fillRect(
-                    this.cvs.width / 2 - progressW / 2 + progressPad,
-                    progressY + progressPad,
-                    progressChannel,
-                    progressH - progressPad * 2)
+                if (this.level != 'city') {
+                    this.ctx.fillStyle = rgb(.03,.09,.12,.86)
+                    this.ctx.fillRect(px, progressY, progressW, progressH)
+
+                    this.ctx.lineWidth = Math.max(1, .28 * this.box)
+                    this.ctx.strokeStyle = rgb(.35,.84,.78,.45)
+                    this.ctx.strokeRect(px, progressY, progressW, progressH)
+
+                    this.ctx.fillStyle = this.completed ? rgb(.43,.95,.80) : rgb(.30,.82,.56)
+                    this.ctx.fillRect(
+                        px + progressPad,
+                        progressY + progressPad,
+                        progressChannel,
+                        progressH - progressPad * 2)
+                }
             }
 
             // Overlay
@@ -1276,6 +1350,7 @@ class Game {
 
                 if (this.restarting > 1) {
                     this.map.formatLevel(this.level)
+                    if (window.BF_POLISH) window.BF_POLISH.onLevelStart(this.level, true)
                 }
             }
             else this.restarting -= .01 * this.dt
@@ -1440,7 +1515,10 @@ class Game {
             }
 
             if (!this.presents && this.displayingText && this.time > 1) {
-                this.displayTextTime += .004 * this.dt
+                this.displayTextTime += .0085 * this.dt
+                if (this.mouseClick && this.displayTextTime > 0.08 && !(window.BF_POLISH && window.BF_POLISH.isModalOpen())) {
+                    this.displayTextTime = 1.05
+                }
 
                 const resetDisplayText = () => {
                     this.displayingText = false
@@ -1450,7 +1528,7 @@ class Game {
                     this.writeTime = this.maxWrite
                 }
 
-                if (!this.map.level) {
+                if (!this.map.level && this.level !== 'reactor') {
                     resetDisplayText()
                 }
 
@@ -1461,16 +1539,17 @@ class Game {
 
                     const a = (1 - (this.displayTextTime*4-3)) * capDec(this.displayTextTime * 2)
 
-                    this.writeTime -= this.dt
+                    this.writeTime -= this.dt * 2
                     if (this.writeTime < 0) {
-                        this.writeTime = random(2, 6)
+                        this.writeTime = random(1.5, 3.5)
                         this.write ++
                         if (this.write >= str.length) {
                             this.write = str.length
-                            sound_tapping.volume = Math.max(0, sound_tapping.volume - .1 * this.dt)
+                            const tapBase = sound_tapping._bfEntry ? sound_tapping._bfEntry.baseVol : 0
+                            sound_tapping.setBaseVolume(Math.max(0, tapBase - .1 * this.dt))
                         }
                         else {
-                            sound_tapping.volume = .6
+                            sound_tapping.setBaseVolume(.45)
                             sound_tapping.play()
                         }
                     }
@@ -1525,11 +1604,11 @@ class Game {
                     this.ctx.font = headSize + 'px font, monospace, sans-serif'
                     this.ctx.fillStyle = rgb(0,0,0,a)
                     this.ctx.fillText(
-                        'LEVEL ' + (this.map.level), 0, -headSize * FONT_OFT * 2 + this.box * 2)
+                        'STAGE ' + (this.map.level + 1) + ' OF 7', 0, -headSize * FONT_OFT * 2 + this.box * 2)
 
                     this.ctx.fillStyle = rgb(1,1,1,a)
                     this.ctx.fillText(
-                        'LEVEL ' + (this.map.level), 0, -headSize * FONT_OFT * 2)
+                        'STAGE ' + (this.map.level + 1) + ' OF 7', 0, -headSize * FONT_OFT * 2)
 
                     this.ctx.restore()
 
@@ -1575,6 +1654,12 @@ class Game {
 
                     this.ctx.restore()
 
+                    const skipSize = Math.max(11, this.box * 6.4)
+                    this.ctx.font = skipSize + 'px font, monospace, sans-serif'
+                    this.ctx.textAlign = 'center'
+                    this.ctx.fillStyle = rgb(.55, .90, .86, a * 0.8)
+                    this.ctx.fillText('PRESS SPACE OR CLICK TO SKIP', this.cvs.width / 2, this.cvs.height / 2 + this.box * 32)
+
                     if (this.displayTextTime > 1) {
                         resetDisplayText()
                     }
@@ -1582,17 +1667,8 @@ class Game {
             }
         }
 
-        // Draw FPS
-        this.ctx.fillStyle = '#fff'
-
-        if (this.frames.length > 10)
-            this.frames.shift()
-        this.frames.push(DT)
-
-        for (let i = 0; i < this.frames.length; i ++) {
-            const frame = this.frames[i]
-            this.ctx.fillRect(this.cvs.width - i * 10, this.cvs.height - frame * 10, 5, 5)
-        }
+        // World-space polish overlays (floating popups & directional objective indicator)
+        if (window.BF_POLISH) window.BF_POLISH.drawWorldOverlays(this)
 
         // Glows
         this.glowTime -= this.dt
@@ -1777,8 +1853,11 @@ class Game {
             this.ctx.fillText('UP', x2PAD, yPAD + text * FONT_OFT)
         }
 
-        // Scanlines
+        // Subtle CRT scanlines
+        this.ctx.save()
+        this.ctx.globalAlpha = 0.32
         this.ctx.drawImage(this.scanlines, 0, 0, this.cvs.width, this.cvs.height)
+        this.ctx.restore()
 
         // Reset
         if (this.mouseClick) this.mouseClick = false

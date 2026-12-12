@@ -155,6 +155,7 @@ class Map {
     nextLevel() {
         game.fadeDir = 1
         if (game.fade >= 1) {
+            const prevLevel = game.level
             game.fade = 1
 
             game.displayingText = true
@@ -164,6 +165,10 @@ class Map {
             this.level ++
             game.level = this.levelOrder[this.level]
             this.formatLevel(game.level)
+            if (window.BF_POLISH) {
+                window.BF_POLISH.onLevelCleared(prevLevel)
+                window.BF_POLISH.onLevelStart(game.level, false)
+            }
         }
     }
 

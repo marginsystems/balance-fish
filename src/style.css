@@ -5,10 +5,12 @@
 
 html, body {
     height: 100%;
+    width: 100%;
+    background: #040b0e;
 }
 
 body {
-    background: #fff;
+    background: #040b0e;
     margin: 0;
     overflow: hidden;
     user-select: none;
@@ -17,12 +19,14 @@ body {
     -moz-user-select: none;
     -ms-user-select: none;
     touch-action: none;
+    font-family: font, ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #e6f4f1;
 }
 
 canvas {
     display: block;
     width: 100%;
-    height: 100%
+    height: 100%;
 }
 
 #fx-canvas {
@@ -31,4 +35,321 @@ canvas {
     top: 0;
     visibility: hidden;
     pointer-events: none;
+}
+
+/* Top-right minimal underwater industrial HUD */
+.bf-hud {
+    position: fixed;
+    top: 10px;
+    right: 12px;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+}
+
+.bf-hud.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.bf-hud > * {
+    pointer-events: auto;
+}
+
+.bf-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    background: rgba(5, 16, 21, 0.84);
+    border: 1px solid rgba(90, 214, 200, 0.28);
+    border-radius: 4px;
+    color: #d8f3ef;
+    font-family: font, ui-monospace, monospace;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.bf-pill strong {
+    color: #f7eb79;
+    font-weight: 400;
+}
+
+.bf-pill.is-score strong {
+    color: #6df2ce;
+}
+
+.bf-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 9px;
+    background: rgba(7, 22, 29, 0.86);
+    border: 1px solid rgba(90, 214, 200, 0.3);
+    border-radius: 4px;
+    color: #dff7f3;
+    font-family: font, ui-monospace, monospace;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
+}
+
+.bf-btn:hover,
+.bf-btn:focus-visible {
+    background: rgba(18, 56, 68, 0.95);
+    border-color: rgba(114, 238, 222, 0.65);
+    outline: none;
+}
+
+.bf-btn:active {
+    transform: translateY(1px);
+}
+
+.bf-btn.is-primary {
+    background: #2b8a82;
+    border-color: #6df2ce;
+    color: #041315;
+    font-size: 16px;
+    padding: 0 16px;
+    height: 36px;
+}
+
+.bf-btn.is-primary:hover {
+    background: #3aa59b;
+}
+
+.bf-btn.is-muted {
+    border-color: rgba(242, 132, 118, 0.45);
+    color: #f7b5ab;
+}
+
+/* Cohesive underwater-panel modal (How to Play & Level Select) */
+.bf-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(2, 9, 12, 0.78);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.bf-modal-backdrop[hidden] {
+    display: none;
+}
+
+.bf-modal {
+    width: min(520px, 100%);
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    background: #07161d;
+    border: 1px solid rgba(102, 228, 212, 0.36);
+    border-radius: 5px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+    padding: 20px 22px 18px;
+    box-sizing: border-box;
+}
+
+.bf-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(102, 228, 212, 0.16);
+}
+
+.bf-modal-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 400;
+    color: #f7eb79;
+    letter-spacing: 0.05em;
+}
+
+.bf-modal-sub {
+    margin: 10px 0 14px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #b5d5d1;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.bf-guide-list {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 16px;
+}
+
+.bf-guide-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 9px 11px;
+    background: rgba(12, 34, 43, 0.72);
+    border-left: 3px solid #56d4c8;
+    border-radius: 3px;
+}
+
+.bf-guide-row strong {
+    display: block;
+    color: #f7eb79;
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+}
+
+.bf-guide-row p {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #c5dfdc;
+}
+
+.bf-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: none;
+    min-width: 112px;
+}
+
+.bf-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 26px;
+    padding: 0 7px;
+    background: #0c2631;
+    border: 1px solid rgba(114, 238, 222, 0.42);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    color: #effaf8;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+}
+
+.bf-level-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 8px;
+    margin: 14px 0 16px;
+}
+
+.bf-lvl-btn {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 12px;
+    background: rgba(11, 31, 40, 0.85);
+    border: 1px solid rgba(90, 214, 200, 0.25);
+    border-radius: 4px;
+    color: #e6f6f3;
+    text-align: left;
+    cursor: pointer;
+    font-family: font, monospace;
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.bf-lvl-btn:hover {
+    background: rgba(20, 58, 70, 0.95);
+    border-color: rgba(114, 238, 222, 0.65);
+}
+
+.bf-lvl-btn.is-current {
+    border-color: #f7eb79;
+    background: rgba(34, 62, 54, 0.72);
+}
+
+.bf-lvl-num {
+    display: block;
+    font-size: 12px;
+    color: #77d8cc;
+    letter-spacing: 0.06em;
+}
+
+.bf-lvl-name {
+    display: block;
+    font-size: 16px;
+    color: #f2fbfa;
+    margin-top: 2px;
+}
+
+.bf-lvl-tag {
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: rgba(109, 242, 206, 0.16);
+    color: #6df2ce;
+    white-space: nowrap;
+}
+
+.bf-modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(102, 228, 212, 0.14);
+}
+
+.bf-modal-credit {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12px;
+    color: #7da6a2;
+}
+
+/* Victory quick replay bar */
+.bf-victory-bar {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bf-victory-bar[hidden] {
+    display: none;
+}
+
+@media (max-width: 680px) {
+    .bf-hud {
+        top: 8px;
+        right: 8px;
+        gap: 4px;
+    }
+    .bf-pill {
+        height: 26px;
+        padding: 0 7px;
+        font-size: 12px;
+    }
+    .bf-btn {
+        height: 26px;
+        padding: 0 7px;
+        font-size: 12px;
+    }
+    .bf-hide-sm {
+        display: none;
+    }
 }

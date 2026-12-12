@@ -354,11 +354,12 @@ class Hero {
         this.blink -= this.dt
         this.bubble -= this.dt
 
+        const airBase = sound_air_bubble._bfEntry ? sound_air_bubble._bfEntry.baseVol : 0
         if (!this.inAir) {
-            sound_air_bubble.volume = Math.min(sound_air_bubble.volume + .002 * game.dt, .1)
+            sound_air_bubble.setBaseVolume(Math.min(airBase + .002 * game.dt, .1))
         }
         else {
-            sound_air_bubble.volume = Math.max(sound_air_bubble.volume - .004 * game.dt, 0)
+            sound_air_bubble.setBaseVolume(Math.max(airBase - .004 * game.dt, 0))
         }
 
         if (this.bubble < 0 && !this.inAir) {
